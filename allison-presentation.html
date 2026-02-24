@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Career Path Navigator</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,600;9..144,700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --cream: #F5F0E8;
+  --warm-white: #FDFAF5;
+  --charcoal: #1C1C1A;
+  --soft-brown: #8B7355;
+  --green: #3D6B4F;
+  --gold: #C4933F;
+  --sage: #E8EDE6;
+  --gray: #9B9590;
+  --border: rgba(139,115,85,0.15);
+  --white: #FFFFFF;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--charcoal);
+  overflow-x: hidden;
+}
+
+/* PROGRESS */
+.progress-bar {
+  position: fixed; top: 0; left: 0; height: 3px;
+  background: var(--gold); transition: width 0.4s ease; z-index: 100;
+}
+
+/* NAV DOTS */
+.nav {
+  position: fixed; bottom: 28px; left: 50%;
+  transform: translateX(-50%);
+  display: flex; gap: 8px;
+  background: rgba(28,28,26,0.88);
+  backdrop-filter: blur(14px);
+  padding: 10px 18px; border-radius: 40px; z-index: 99;
+}
+.nav-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: rgba(255,255,255,0.25);
+  cursor: pointer; transition: all 0.3s; border: none;
+}
+.nav-dot.active { background: var(--gold); transform: scale(1.4); }
+
+/* SLIDES */
+.slide {
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 72px 24px 96px;
+  opacity: 0; transform: translateY(20px);
+  transition: opacity 0.65s ease, transform 0.65s ease;
+}
+.slide.visible { opacity: 1; transform: translateY(0); }
+.slide-inner { max-width: 800px; width: 100%; }
+
+/* BG ALTERNATION */
+.slide:nth-child(odd)  { background: var(--warm-white); }
+.slide:nth-child(even) { background: var(--cream); }
+.slide.dark { background: var(--charcoal) !important; }
+.slide.dark .section-title { color: white; }
+.slide.dark .slide-label { color: rgba(255,255,255,0.35); }
+.slide.dark .divider { background: var(--gold); }
+
+/* TYPE */
+.slide-label {
+  font-size: 11px; font-weight: 500;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--gray); margin-bottom: 18px;
+}
+h1.hero {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(38px, 6.5vw, 68px);
+  font-weight: 700; line-height: 1.05;
+  color: var(--charcoal); margin-bottom: 18px;
+}
+h2.section-title {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(28px, 4.5vw, 46px);
+  font-weight: 600; line-height: 1.15;
+  color: var(--charcoal); margin-bottom: 14px;
+}
+.subtitle {
+  font-size: 18px; color: var(--soft-brown);
+  font-weight: 300; line-height: 1.6; margin-bottom: 28px;
+}
+.body-text {
+  font-size: 16px; color: #4A4540;
+  line-height: 1.8; margin-bottom: 20px;
+}
+.divider {
+  width: 44px; height: 2px;
+  background: var(--gold); margin-bottom: 30px;
+}
+
+/* FRICTION LIST */
+.friction-list { list-style: none; }
+.friction-item {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 15px 0; border-bottom: 1px solid var(--border);
+  font-size: 16px; color: #4A4540;
+}
+.friction-item:last-child { border-bottom: none; }
+.friction-icon {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: #FDF0E0;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; font-size: 14px; margin-top: 1px;
+}
+
+/* TWO COL */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 22px; }
+@media(max-width:560px){ .two-col { grid-template-columns: 1fr; } }
+.col-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 14px; padding: 22px;
+}
+.col-card-title {
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--gray); margin-bottom: 14px;
+}
+.col-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: 14px; color: #4A4540; margin-bottom: 9px;
+}
+.col-item::before {
+  content: ''; width: 5px; height: 5px; border-radius: 50%;
+  background: var(--green); flex-shrink: 0; margin-top: 6px;
+}
+
+.bold-line {
+  font-family: 'Fraunces', serif;
+  font-size: 20px; font-weight: 600;
+  margin-top: 22px; padding: 18px 24px;
+  background: var(--charcoal); color: white;
+  border-radius: 12px; text-align: center;
+}
+
+/* REQUIREMENTS GRID */
+.req-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; }
+@media(max-width:560px){ .req-grid { grid-template-columns: 1fr; } }
+.req-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 14px; padding: 20px 22px;
+  transition: box-shadow 0.2s;
+}
+.req-card:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.07); }
+.req-icon { font-size: 20px; margin-bottom: 8px; }
+.req-title {
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--green); margin-bottom: 10px;
+}
+.req-item {
+  font-size: 13px; color: #4A4540;
+  padding: 5px 0; border-bottom: 1px solid var(--border);
+  display: flex; gap: 8px; align-items: flex-start;
+}
+.req-item:last-child { border-bottom: none; }
+.req-item::before { content: ''; color: var(--gold); font-weight: 700; flex-shrink: 0; }
+
+/* TIMELINE */
+.timeline { margin-top: 24px; }
+.tl-item { display: flex; gap: 18px; margin-bottom: 22px; align-items: flex-start; }
+.tl-dot {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--green); color: white;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 600; flex-shrink: 0;
+}
+.tl-title { font-weight: 600; font-size: 15px; color: var(--charcoal); margin-bottom: 3px; }
+.tl-desc { font-size: 13px; color: var(--gray); line-height: 1.5; }
+
+/* PILOT */
+.pilot-list { list-style: none; margin: 22px 0; }
+.pilot-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 13px 0; font-size: 16px;
+  color: rgba(255,255,255,0.82);
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.pilot-item:last-child { border-bottom: none; }
+.pilot-num {
+  font-family: 'Fraunces', serif;
+  font-size: 22px; font-weight: 700;
+  color: var(--gold); min-width: 30px;
+}
+.closing-line {
+  font-size: 16px; color: rgba(255,255,255,0.42);
+  font-style: italic; margin-top: 22px; padding-top: 22px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+/* ============================================
+   MINI CAREER MAP DEMO (embedded in slide)
+   ============================================ */
+.map-demo-wrap {
+  background: #0F1A14;
+  border-radius: 20px;
+  padding: 32px 24px 28px;
+  margin-top: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.map-demo-wrap::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(61,107,79,0.25) 0%, transparent 70%);
+  pointer-events: none;
+}
+.map-demo-label {
+  font-size: 10px; font-weight: 600;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: rgba(255,255,255,0.3); text-align: center;
+  margin-bottom: 20px;
+}
+
+/* PATH NODES */
+.path-nodes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  position: relative;
+}
+
+.path-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  cursor: pointer;
+  position: relative;
+  z-index: 2;
+}
+
+/* CONNECTOR LINE */
+.connector {
+  width: 2px; height: 28px;
+  background: linear-gradient(to bottom, rgba(196,147,63,0.6), rgba(196,147,63,0.2));
+  flex-shrink: 0;
+}
+
+/* NODE BUTTON */
+.node-btn {
+  display: flex; align-items: center; gap: 14px;
+  background: rgba(255,255,255,0.05);
+  border: 1.5px solid rgba(255,255,255,0.1);
+  border-radius: 14px; padding: 14px 20px;
+  width: 100%; max-width: 380px;
+  cursor: pointer; transition: all 0.25s;
+  position: relative;
+}
+.node-btn:hover { background: rgba(255,255,255,0.09); border-color: rgba(196,147,63,0.5); }
+.node-btn.active { background: rgba(61,107,79,0.35); border-color: var(--gold); }
+.node-btn.locked { opacity: 0.4; cursor: default; }
+.node-btn.locked:hover { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.1); }
+
+.node-icon {
+  width: 38px; height: 38px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+  background: rgba(255,255,255,0.08);
+}
+.node-btn.active .node-icon { background: rgba(61,107,79,0.5); }
+
+.node-info { flex: 1; text-align: left; }
+.node-role { font-size: 14px; font-weight: 600; color: white; }
+.node-sub { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+
+.node-badge {
+  font-size: 10px; font-weight: 600;
+  padding: 3px 9px; border-radius: 20px;
+  background: rgba(196,147,63,0.2); color: var(--gold);
+  border: 1px solid rgba(196,147,63,0.3);
+  white-space: nowrap;
+}
+.node-btn.active .node-badge {
+  background: rgba(61,107,79,0.4); color: #7BC99A;
+  border-color: rgba(61,107,79,0.6);
+}
+.node-btn.locked .node-badge {
+  background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.2);
+  border-color: rgba(255,255,255,0.08);
+}
+
+/* EXPANDED DETAIL PANEL */
+.node-detail {
+  display: none;
+  width: 100%; max-width: 380px;
+  background: rgba(61,107,79,0.15);
+  border: 1px solid rgba(61,107,79,0.3);
+  border-top: none;
+  border-radius: 0 0 14px 14px;
+  padding: 14px 18px 16px;
+  animation: slideDown 0.25s ease;
+}
+.node-detail.open { display: block; }
+@keyframes slideDown { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
+
+.detail-row {
+  display: flex; gap: 10px;
+  font-size: 12px; color: rgba(255,255,255,0.7);
+  padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.07);
+  line-height: 1.5;
+}
+.detail-row:last-child { border-bottom: none; }
+.detail-key { color: #7BC99A; font-weight: 600; min-width: 72px; flex-shrink: 0; }
+
+/* "YOU ARE HERE" marker */
+.you-here {
+  font-size: 10px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--gold);
+  position: absolute; right: -2px; top: 50%;
+  transform: translateY(-50%);
+  display: none;
+}
+.node-btn.active .you-here { display: block; }
+
+.map-hint {
+  text-align: center; font-size: 11px;
+  color: rgba(255,255,255,0.25);
+  margin-top: 18px; letter-spacing: 0.05em;
+}
+
+/* WHAT IT IS SECTION */
+.what-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 24px; }
+@media(max-width:560px){ .what-grid { grid-template-columns: 1fr; } }
+.what-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 14px; padding: 20px; text-align: center;
+}
+.what-card-icon { font-size: 26px; margin-bottom: 10px; }
+.what-card-title { font-size: 13px; font-weight: 600; color: var(--charcoal); margin-bottom: 6px; }
+.what-card-desc { font-size: 12px; color: var(--gray); line-height: 1.5; }
+
+/* VS CARD */
+.vs-wrap { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; margin-top: 22px; }
+@media(max-width:560px){ .vs-wrap { grid-template-columns: 1fr; } .vs-mid { display:none; } }
+.vs-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 14px; padding: 20px;
+}
+.vs-label {
+  font-size: 10px; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.vs-label.old { color: #B94040; }
+.vs-label.new { color: var(--green); }
+.vs-item { font-size: 13px; color: #4A4540; margin-bottom: 7px; display: flex; gap: 8px; }
+.vs-item.old::before { content: '✕'; color: #B94040; font-size: 11px; flex-shrink: 0; margin-top: 1px; }
+.vs-item.new::before { content: '✓'; color: var(--green); font-size: 11px; flex-shrink: 0; margin-top: 1px; }
+.vs-mid { font-family: 'Fraunces', serif; font-size: 28px; font-weight: 700; color: var(--gold); text-align: center; }
+
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress"></div>
+<nav class="nav" id="nav"></nav>
+
+<!-- ====== SLIDE 1: TITLE ====== -->
+<section class="slide">
+  <div class="slide-inner">
+    <div class="slide-label">Career Path Navigator</div>
+    <h1 class="hero">A Career Path<br>Navigator for<br>Our Team</h1>
+    <div class="divider"></div>
+    <p class="subtitle">An interactive, visual tool that shows every team member exactly where they can go and what it takes to get there.</p>
+  </div>
+</section>
+
+<!-- ====== SLIDE 2: THE PROBLEM ====== -->
+<section class="slide">
+  <div class="slide-inner">
+    <div class="slide-label">The Problem</div>
+    <h2 class="section-title">Growth Isn't Always Clear</h2>
+    <div class="divider"></div>
+    <ul class="friction-list">
+      <li class="friction-item">
+        <div class="friction-icon">❓</div>
+        <span>Team members don't always know what it takes to move up</span>
+      </li>
+      <li class="friction-item">
+        <div class="friction-icon">🚶</div>
+        <span>People leave. Not because they want to go, but because they can't see a future here</span>
+      </li>
+      <li class="friction-item">
+        <div class="friction-icon">💬</div>
+        <span>Development conversations are hard to lead without something concrete to point to</span>
+      </li>
+      <li class="friction-item">
+        <div class="friction-icon">📊</div>
+        <span>Promotion decisions can feel inconsistent without defined criteria</span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ====== SLIDE 3: WHAT IT IS ====== -->
+<section class="slide">
+  <div class="slide-inner">
+    <div class="slide-label">The Idea</div>
+    <h2 class="section-title">Not a document.<br>An experience.</h2>
+    <div class="divider"></div>
+    <p class="body-text">Instead of a section in Pathways nobody reads, this is an interactive visual tool. Like a game level map where team members can see their full career path, tap into each role, and explore exactly what's needed to get there.</p>
+    <div class="what-grid">
+      <div class="what-card">
+        <div class="what-card-icon">🗺️</div>
+        <div class="what-card-title">Visual path map</div>
+        <div class="what-card-desc">Every role laid out top to bottom. See the whole journey at once.</div>
+      </div>
+      <div class="what-card">
+        <div class="what-card-icon">🎮</div>
+        <div class="what-card-title">Game-like feel</div>
+        <div class="what-card-desc">Tap roles to unlock details. Animated, engaging, not boring.</div>
+      </div>
+      <div class="what-card">
+        <div class="what-card-icon">📱</div>
+        <div class="what-card-title">Works anywhere</div>
+        <div class="what-card-desc">Opens in any browser on phone or computer. Just a link.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== SLIDE 4: LIVE DEMO ====== -->
+<section class="slide">
+  <div class="slide-inner">
+    <div class="slide-label">Live Preview</div>
+    <h2 class="section-title">Here's What It Feels Like</h2>
+    <div class="divider"></div>
+    <p class="body-text" style="font-size:14px; margin-bottom:4px;">This is a working preview. Tap any role to explore it.</p>
+
+    <div class="map-demo-wrap">
+      <div class="map-demo-label">Career Path at CFA Cape Coral</div>
+
+      <div class="path-nodes" id="pathNodes">
+
+        <!-- DIRECTOR -->
+        <div class="path-node">
+          <div class="node-btn locked" data-role="director" onclick="toggleNode(this)">
+            <div class="node-icon">🏆</div>
+            <div class="node-info">
+              <div class="node-role">Director</div>
+              <div class="node-sub">Oversees a full area of operations</div>
+            </div>
+            <div class="node-badge">🔒 Locked</div>
+          </div>
+          <div class="node-detail" id="detail-director">
+            <div class="detail-row"><span class="detail-key">Skills</span><span>Multi-area leadership, P&L ownership, team development, conflict resolution</span></div>
+            <div class="detail-row"><span class="detail-key">Training</span><span>All coordinator requirements + lead a graduation business project</span></div>
+            <div class="detail-row"><span class="detail-key">Ready when</span><span>Proven ability to develop others, strong metrics across all areas</span></div>
+            <div class="detail-row"><span class="detail-key">Timeline</span><span>1–2 years as Coordinator</span></div>
+          </div>
+        </div>
+
+        <div class="connector"></div>
+
+        <!-- COORDINATOR -->
+        <div class="path-node">
+          <div class="node-btn locked" data-role="coordinator" onclick="toggleNode(this)">
+            <div class="node-icon">⚙️</div>
+            <div class="node-info">
+              <div class="node-role">Coordinator</div>
+              <div class="node-sub">Champions a major ops area</div>
+            </div>
+            <div class="node-badge">🔒 Locked</div>
+          </div>
+          <div class="node-detail" id="detail-coordinator">
+            <div class="detail-row"><span class="detail-key">Skills</span><span>Area ownership (Drive-Thru / Kitchen / FOH), business analytics, mentoring shift leaders</span></div>
+            <div class="detail-row"><span class="detail-key">Training</span><span>All shift leader requirements + business analytics project</span></div>
+            <div class="detail-row"><span class="detail-key">Ready when</span><span>Consistently strong shift metrics, trusted to run full operations independently</span></div>
+            <div class="detail-row"><span class="detail-key">Timeline</span><span>Typically 1–2 years as Shift Leader</span></div>
+          </div>
+        </div>
+
+        <div class="connector"></div>
+
+        <!-- SHIFT LEADER -->
+        <div class="path-node">
+          <div class="node-btn" data-role="shiftleader" onclick="toggleNode(this)">
+            <div class="node-icon">🎯</div>
+            <div class="node-info">
+              <div class="node-role">Shift Leader</div>
+              <div class="node-sub">Oversees the full restaurant on shift</div>
+            </div>
+            <div class="node-badge">Next Up</div>
+          </div>
+          <div class="node-detail" id="detail-shiftleader">
+            <div class="detail-row"><span class="detail-key">Skills</span><span>Full shift oversight, delegation, metrics tracking, team accountability</span></div>
+            <div class="detail-row"><span class="detail-key">Training</span><span>All team leader requirements + complete a shift improvement project</span></div>
+            <div class="detail-row"><span class="detail-key">Ready when</span><span>Trusted to run a full shift independently with minimal escalations</span></div>
+            <div class="detail-row"><span class="detail-key">Timeline</span><span>Typically 6–12 months as Team Leader</span></div>
+          </div>
+        </div>
+
+        <div class="connector"></div>
+
+        <!-- TEAM LEADER -->
+        <div class="path-node">
+          <div class="node-btn active" data-role="teamleader" onclick="toggleNode(this)">
+            <div class="node-icon">⭐</div>
+            <div class="node-info">
+              <div class="node-role">Team Leader</div>
+              <div class="node-sub">Leads a section under a Shift Leader</div>
+            </div>
+            <div class="node-badge">You Are Here</div>
+            <span class="you-here">← You</span>
+          </div>
+          <div class="node-detail open" id="detail-teamleader">
+            <div class="detail-row"><span class="detail-key">Skills</span><span>Section leadership, relationship building, feedback delivery, accountability</span></div>
+            <div class="detail-row"><span class="detail-key">Training</span><span>All team member certifications + cross-train in 2+ stations</span></div>
+            <div class="detail-row"><span class="detail-key">Ready when</span><span>Trusted to lead a small group, consistently strong in reviews</span></div>
+            <div class="detail-row"><span class="detail-key">Timeline</span><span>Typically 3–6 months as Team Member</span></div>
+          </div>
+        </div>
+
+        <div class="connector"></div>
+
+        <!-- TEAM MEMBER -->
+        <div class="path-node">
+          <div class="node-btn" data-role="teammember" onclick="toggleNode(this)">
+            <div class="node-icon">🌱</div>
+            <div class="node-info">
+              <div class="node-role">Team Member</div>
+              <div class="node-sub">Where every journey starts</div>
+            </div>
+            <div class="node-badge">Starting Point</div>
+          </div>
+          <div class="node-detail" id="detail-teammember">
+            <div class="detail-row"><span class="detail-key">Skills</span><span>Guest service, speed of service, station proficiency, core values</span></div>
+            <div class="detail-row"><span class="detail-key">Training</span><span>Complete all Pathways certifications for your assigned stations</span></div>
+            <div class="detail-row"><span class="detail-key">Ready when</span><span>Consistently exceeds expectations in performance reviews</span></div>
+            <div class="detail-row"><span class="detail-key">Timeline</span><span>This is day one. The path starts here</span></div>
+          </div>
+        </div>
+
+      </div>
+      <div class="map-hint">Tap any role to expand. This is a simplified preview</div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== SLIDE 5: WHY IT MATTERS ====== -->
+<section class="slide">
+  <div class="slide-inner">
+    <div class="slide-label">Why It Matters</div>
+    <h2 class="section-title">What It Changes</h2>
+    <div class="divider"></div>
+    <div class="two-col">
+      <div class="col-card">
+        <div class="col-card-title">For Managers</div>
+        <div class="col-item">Clear, consistent promotion standards</div>
+        <div class="col-item">Easier development conversations</div>
+        <div class="col-item">Fewer "why not me" moments</div>
+        <div class="col-item">A coaching tool that already exists</div>
+      </div>
+      <div class="col-card">
+        <div class="col-card-title">For Team Members</div>
+        <div class="col-item">Real motivation to stay and grow</div>
+        <div class="col-item">A direction to work toward</div>
+        <div class="col-item">Ownership over their own path</div>
+        <div class="col-item">No guessing what "ready" means</div>
+      </div>
+    </div>
+    <div class="bold-line">People stay when they can see where they're going.</div>
+  </div>
+</section>
+
+<!-- ====== SLIDE 6: HOW WE BUILD ====== -->
+<section class="slide">
+  <div class="slide-inner">
+    <div class="slide-label">The Plan</div>
+    <h2 class="section-title">How We'd Do It</h2>
+    <div class="divider"></div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot">1</div>
+        <div>
+          <div class="tl-title">Allison defines the standards</div>
+          <div class="tl-desc">We sit down and confirm what each role actually requires. Skills, training, and what "ready to promote" means at our location specifically. This is the most important step.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">2</div>
+        <div>
+          <div class="tl-title">Daniel builds the tool</div>
+          <div class="tl-desc">Using that input, I build the interactive visual map. The path, the role cards, the animations. It looks and feels like the preview on the previous slide.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">3</div>
+        <div>
+          <div class="tl-title">Small group test</div>
+          <div class="tl-desc">We share it with a handful of team members first. Collect feedback on what's confusing or missing. Make adjustments before the full rollout.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">4</div>
+        <div>
+          <div class="tl-title">Share with the full team</div>
+          <div class="tl-desc">Post the link in the team group chat or print a QR code for the break room. Everyone has access immediately.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">5</div>
+        <div>
+          <div class="tl-title">Keep it current</div>
+          <div class="tl-desc">When roles change or standards update, I update the tool. Usually takes less than 30 minutes.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  /* NAV + PROGRESS */
+  const slides = document.querySelectorAll('.slide');
+  const nav    = document.getElementById('nav');
+  const bar    = document.getElementById('progress');
+
+  slides.forEach((_, i) => {
+    const d = document.createElement('button');
+    d.className = 'nav-dot';
+    d.setAttribute('aria-label', 'Slide ' + (i+1));
+    d.onclick = () => slides[i].scrollIntoView({ behavior: 'smooth' });
+    nav.appendChild(d);
+  });
+
+  const dots = document.querySelectorAll('.nav-dot');
+
+  new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('visible');
+      const i = Array.from(slides).indexOf(e.target);
+      dots.forEach(d => d.classList.remove('active'));
+      if (dots[i]) dots[i].classList.add('active');
+      bar.style.width = ((i+1) / slides.length * 100) + '%';
+    });
+  }, { threshold: 0.4 }).observe
+    ? (() => { const io = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+          if (!e.isIntersecting) return;
+          e.target.classList.add('visible');
+          const i = Array.from(slides).indexOf(e.target);
+          dots.forEach(d => d.classList.remove('active'));
+          if (dots[i]) dots[i].classList.add('active');
+          bar.style.width = ((i+1) / slides.length * 100) + '%';
+        });
+      }, { threshold: 0.4 }); slides.forEach(s => io.observe(s)); })()
+    : slides.forEach(s => s.classList.add('visible'));
+
+  /* CAREER MAP INTERACTIONS */
+  function toggleNode(btn) {
+    if (btn.classList.contains('locked')) return;
+    const role   = btn.dataset.role;
+    const detail = document.getElementById('detail-' + role);
+    const isOpen = detail.classList.contains('open');
+
+    // Close all
+    document.querySelectorAll('.node-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.node-detail').forEach(d => d.classList.remove('open'));
+    document.querySelectorAll('.node-badge').forEach((b, idx) => {
+      const roles = ['director','coordinator','shiftleader','teamleader','teammember'];
+      const defaults = ['🔒 Locked','🔒 Locked','Next Up','You Are Here','Starting Point'];
+      // reset badges handled by CSS
+    });
+
+    if (!isOpen) {
+      btn.classList.add('active');
+      detail.classList.add('open');
+    }
+  }
+</script>
+</body>
+</html>
